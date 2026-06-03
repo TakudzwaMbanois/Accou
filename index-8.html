@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ledger AI — Accounting Operations Platform</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0a;
+    --bg-1: #111111;
+    --bg-2: #181818;
+    --bg-3: #222222;
+    --bg-4: #2a2a2a;
+    --border: #2a2a2a;
+    --border-light: #333333;
+    --text: #e8e8e8;
+    --text-2: #999999;
+    --text-3: #666666;
+    --text-4: #444444;
+    --accent: #f0f0f0;
+    --white: #ffffff;
+    --green: #22c55e;
+    --red: #ef4444;
+    --amber: #f59e0b;
+    --blue: #3b82f6;
+    --sidebar-w: 220px;
+    --header-h: 52px;
+    --font: 'DM Sans', sans-serif;
+    --mono: 'DM Mono', monospace;
+  }
+
+  html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 13px; line-height: 1.5; }
+
+  /* LAYOUT */
+  .app { display: grid; grid-template-columns: var(--sidebar-w) 1fr; grid-template-rows: var(--header-h) 1fr; height: 100vh; }
+
+  /* HEADER */
+  .header {
+    grid-column: 1 / -1;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 20px 0 0;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    z-index: 100;
+  }
+  .header-brand {
+    width: var(--sidebar-w);
+    display: flex; align-items: center; gap: 10px;
+    padding: 0 16px;
+    border-right: 1px solid var(--border);
+    height: 100%;
+  }
+  .brand-mark {
+    width: 26px; height: 26px;
+    border: 1.5px solid var(--text-2);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-size: 11px; font-weight: 500;
+    color: var(--text); letter-spacing: -0.5px; flex-shrink: 0;
+  }
+  .brand-name { font-size: 13px; font-weight: 600; color: var(--white); letter-spacing: -0.3px; }
+  .brand-tag { font-size: 10px; color: var(--text-3); font-family: var(--mono); margin-top: 1px; }
+  .header-center { display: flex; align-items: center; gap: 8px; flex: 1; padding: 0 20px; }
+  .header-search {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--bg-2); border: 1px solid var(--border); border-radius: 4px;
+    padding: 5px 10px; width: 260px; cursor: text;
+  }
+  .header-search span { color: var(--text-3); font-size: 11px; font-family: var(--mono); }
+  .header-search input { background: none; border: none; outline: none; color: var(--text-2); font-size: 12px; font-family: var(--font); flex: 1; }
+  .header-right { display: flex; align-items: center; gap: 12px; }
+  .status-pill { display: flex; align-items: center; gap: 6px; padding: 3px 8px; border: 1px solid var(--border); border-radius: 3px; font-size: 11px; color: var(--text-2); font-family: var(--mono); }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .avatar { width: 28px; height: 28px; background: var(--bg-3); border: 1px solid var(--border-light); border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: var(--text-2); cursor: pointer; }
+  .notif-btn { position: relative; width: 28px; height: 28px; background: none; border: 1px solid var(--border); border-radius: 3px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--text-3); font-size: 14px; }
+  .notif-badge { position: absolute; top: -3px; right: -3px; width: 14px; height: 14px; background: var(--red); border-radius: 50%; font-size: 9px; font-family: var(--mono); color: white; display: flex; align-items: center; justify-content: center; }
+
+  /* SIDEBAR */
+  .sidebar {
+    background: var(--bg);
+    border-right: 1px solid var(--border);
+    padding: 12px 0;
+    display: flex; flex-direction: column;
+    overflow-y: auto;
+  }
+  .nav-section { margin-bottom: 20px; }
+  .nav-label { padding: 0 14px; font-size: 10px; font-family: var(--mono); color: var(--text-4); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 9px;
+    padding: 6px 14px; cursor: pointer;
+    color: var(--text-3); font-size: 12.5px; font-weight: 400;
+    border-left: 2px solid transparent;
+    transition: all 0.1s;
+    user-select: none;
+  }
+  .nav-item:hover { color: var(--text); background: var(--bg-2); }
+  .nav-item.active { color: var(--white); border-left-color: var(--white); background: var(--bg-2); font-weight: 500; }
+  .nav-icon { width: 15px; text-align: center; font-size: 13px; opacity: 0.7; }
+  .nav-badge { margin-left: auto; background: var(--bg-3); border: 1px solid var(--border-light); border-radius: 2px; padding: 1px 5px; font-size: 10px; font-family: var(--mono); color: var(--text-3); }
+  .nav-badge.alert { background: #2d1111; border-color: #5a1a1a; color: var(--red); }
+  .sidebar-footer { margin-top: auto; padding: 12px 14px; border-top: 1px solid var(--border); }
+  .ai-status { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: var(--bg-2); border: 1px solid var(--border); border-radius: 3px; }
+  .ai-status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex-shrink: 0; animation: pulse 2s infinite; }
+  .ai-status-text { font-size: 11px; color: var(--text-2); font-family: var(--mono); }
+
+  /* MAIN */
+  .main { overflow-y: auto; background: var(--bg-1); display: none; }
+  .main.active { display: block; }
+
+  /* PAGE HEADER */
+  .page-header { padding: 20px 24px 0; border-bottom: 1px solid var(--border); display: flex; align-items: flex-end; justify-content: space-between; padding-bottom: 0; background: var(--bg); position: sticky; top: 0; z-index: 50; }
+  .page-title { font-size: 14px; font-weight: 600; color: var(--white); margin-bottom: 12px; letter-spacing: -0.3px; }
+  .page-tabs { display: flex; gap: 0; }
+  .page-tab { padding: 8px 14px; font-size: 12px; color: var(--text-3); cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.1s; }
+  .page-tab:hover { color: var(--text); }
+  .page-tab.active { color: var(--white); border-bottom-color: var(--white); }
+  .page-actions { display: flex; gap: 8px; margin-bottom: 12px; }
+
+  /* BUTTONS */
+  .btn { padding: 6px 12px; border-radius: 3px; font-size: 12px; font-family: var(--font); cursor: pointer; border: none; font-weight: 500; transition: all 0.1s; display: inline-flex; align-items: center; gap: 6px; }
+  .btn-primary { background: var(--white); color: #0a0a0a; }
+  .btn-primary:hover { background: #d4d4d4; }
+  .btn-ghost { background: none; color: var(--text-2); border: 1px solid var(--border); }
+  .btn-ghost:hover { background: var(--bg-3); color: var(--text); border-color: var(--border-light); }
+  .btn-danger { background: none; color: var(--red); border: 1px solid #3d1515; }
+  .btn-danger:hover { background: #2d1111; }
+
+  /* CONTENT */
+  .content { padding: 20px 24px; }
+
+  /* METRICS */
+  .metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; margin-bottom: 20px; }
+  .metric-card { background: var(--bg); padding: 16px 18px; }
+  .metric-label { font-size: 11px; color: var(--text-3); font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+  .metric-value { font-size: 26px; font-weight: 600; color: var(--white); letter-spacing: -1px; font-family: var(--mono); margin-bottom: 6px; }
+  .metric-delta { font-size: 11px; font-family: var(--mono); }
+  .metric-delta.up { color: var(--green); }
+  .metric-delta.down { color: var(--red); }
+  .metric-delta.neutral { color: var(--text-3); }
+
+  /* TWO COLUMN */
+  .two-col { display: grid; grid-template-columns: 1fr 340px; gap: 16px; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+  /* PANEL */
+  .panel { background: var(--bg); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
+  .panel-header { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .panel-title { font-size: 12px; font-weight: 600; color: var(--white); letter-spacing: -0.2px; }
+  .panel-action { font-size: 11px; color: var(--text-3); cursor: pointer; font-family: var(--mono); }
+  .panel-action:hover { color: var(--text); }
+
+  /* WORKFLOW QUEUE */
+  .workflow-item { padding: 11px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; cursor: pointer; transition: background 0.1s; }
+  .workflow-item:hover { background: var(--bg-2); }
+  .workflow-item:last-child { border-bottom: none; }
+  .workflow-icon { width: 28px; height: 28px; background: var(--bg-3); border: 1px solid var(--border-light); border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; }
+  .workflow-info { flex: 1; min-width: 0; }
+  .workflow-name { font-size: 12.5px; font-weight: 500; color: var(--text); margin-bottom: 2px; }
+  .workflow-meta { font-size: 11px; color: var(--text-3); font-family: var(--mono); }
+  .workflow-status { display: flex; align-items: center; gap: 6px; }
+  .status-tag { padding: 2px 7px; border-radius: 2px; font-size: 10px; font-family: var(--mono); font-weight: 500; }
+  .status-tag.in-progress { background: #1a2940; color: #60a5fa; border: 1px solid #1e3a5f; }
+  .status-tag.pending { background: #2a1f0a; color: #fbbf24; border: 1px solid #4a3010; }
+  .status-tag.review { background: #1a2a1a; color: #4ade80; border: 1px solid #1e4a1e; }
+  .status-tag.blocked { background: #2a1010; color: #f87171; border: 1px solid #4a1515; }
+  .status-tag.completed { background: var(--bg-3); color: var(--text-3); border: 1px solid var(--border); }
+  .progress-mini { width: 60px; height: 3px; background: var(--bg-3); border-radius: 1px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--white); border-radius: 1px; transition: width 0.3s; }
+
+  /* ACTIVITY FEED */
+  .activity-item { padding: 10px 16px; border-bottom: 1px solid var(--border); display: flex; gap: 10px; }
+  .activity-item:last-child { border-bottom: none; }
+  .activity-line { display: flex; flex-direction: column; align-items: center; gap: 0; }
+  .activity-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+  .activity-dot.ai { background: var(--blue); }
+  .activity-dot.system { background: var(--green); }
+  .activity-dot.alert { background: var(--red); }
+  .activity-dot.info { background: var(--text-3); }
+  .activity-connector { flex: 1; width: 1px; background: var(--border); margin: 3px 0; }
+  .activity-content { flex: 1; padding-bottom: 4px; }
+  .activity-action { font-size: 12px; color: var(--text); line-height: 1.4; margin-bottom: 2px; }
+  .activity-action strong { color: var(--white); font-weight: 500; }
+  .activity-time { font-size: 10px; color: var(--text-4); font-family: var(--mono); }
+
+  /* AI AGENT WORKSPACE */
+  .ai-workspace { display: grid; grid-template-columns: 1fr 280px; gap: 0; height: calc(100vh - var(--header-h) - 53px); }
+  .chat-area { display: flex; flex-direction: column; border-right: 1px solid var(--border); }
+  .chat-messages { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+  .chat-messages::-webkit-scrollbar { width: 4px; }
+  .chat-messages::-webkit-scrollbar-track { background: transparent; }
+  .chat-messages::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 2px; }
+  .msg { display: flex; gap: 10px; max-width: 85%; }
+  .msg.user { flex-direction: row-reverse; align-self: flex-end; }
+  .msg-avatar { width: 26px; height: 26px; border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; flex-shrink: 0; border: 1px solid var(--border-light); }
+  .msg-avatar.ai-av { background: var(--bg-3); color: var(--text-2); font-family: var(--mono); }
+  .msg-avatar.user-av { background: var(--white); color: #0a0a0a; }
+  .msg-body { display: flex; flex-direction: column; gap: 4px; }
+  .msg-sender { font-size: 10px; font-family: var(--mono); color: var(--text-4); }
+  .msg.user .msg-sender { text-align: right; }
+  .msg-bubble { padding: 10px 13px; border-radius: 4px; font-size: 12.5px; line-height: 1.55; }
+  .msg-bubble.ai { background: var(--bg-2); border: 1px solid var(--border); color: var(--text); }
+  .msg-bubble.user { background: var(--white); color: #0a0a0a; }
+  .msg-time { font-size: 10px; font-family: var(--mono); color: var(--text-4); }
+  .msg.user .msg-time { text-align: right; }
+  .typing-indicator { display: flex; gap: 4px; padding: 12px 16px; }
+  .typing-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--text-3); animation: typing 1.2s infinite; }
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes typing { 0%,100%{opacity:0.3;transform:translateY(0)} 50%{opacity:1;transform:translateY(-3px)} }
+  .chat-input-area { padding: 14px 16px; border-top: 1px solid var(--border); background: var(--bg); }
+  .chat-input-row { display: flex; gap: 8px; align-items: flex-end; }
+  .chat-input { flex: 1; background: var(--bg-2); border: 1px solid var(--border); border-radius: 3px; padding: 9px 12px; font-size: 12.5px; color: var(--text); font-family: var(--font); resize: none; outline: none; min-height: 36px; max-height: 120px; line-height: 1.4; }
+  .chat-input:focus { border-color: var(--border-light); }
+  .chat-input::placeholder { color: var(--text-4); }
+  .chat-send { padding: 9px 14px; background: var(--white); color: #0a0a0a; border: none; border-radius: 3px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: var(--font); white-space: nowrap; }
+  .chat-send:hover { background: #d4d4d4; }
+  .quick-prompts { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .quick-prompt { padding: 3px 8px; background: none; border: 1px solid var(--border); border-radius: 2px; font-size: 11px; color: var(--text-3); cursor: pointer; font-family: var(--mono); transition: all 0.1s; }
+  .quick-prompt:hover { border-color: var(--border-light); color: var(--text); background: var(--bg-2); }
+  .ai-sidebar { background: var(--bg); overflow-y: auto; }
+  .ai-actions-list { padding: 0; }
+  .ai-action-item { padding: 10px 14px; border-bottom: 1px solid var(--border); display: flex; gap: 10px; align-items: flex-start; }
+  .ai-action-type { width: 5px; height: 5px; border-radius: 50%; margin-top: 6px; flex-shrink: 0; }
+  .ai-action-type.sending { background: var(--blue); }
+  .ai-action-type.creating { background: var(--green); }
+  .ai-action-type.flagging { background: var(--red); }
+  .ai-action-type.updating { background: var(--amber); }
+  .ai-action-detail { flex: 1; }
+  .ai-action-label { font-size: 11.5px; color: var(--text); margin-bottom: 2px; }
+  .ai-action-sub { font-size: 10px; color: var(--text-3); font-family: var(--mono); }
+  .ai-action-status { font-size: 10px; font-family: var(--mono); }
+  .ai-action-status.done { color: var(--green); }
+  .ai-action-status.running { color: var(--blue); }
+
+  /* DOCUMENTS */
+  .doc-upload-zone { border: 1px dashed var(--border-light); border-radius: 4px; padding: 32px; text-align: center; cursor: pointer; transition: all 0.2s; margin-bottom: 16px; }
+  .doc-upload-zone:hover, .doc-upload-zone.dragover { border-color: var(--text-3); background: var(--bg-2); }
+  .doc-upload-zone input[type="file"] { display: none; }
+  .upload-icon { font-size: 28px; margin-bottom: 10px; opacity: 0.4; }
+  .upload-text { font-size: 13px; color: var(--text-2); margin-bottom: 4px; }
+  .upload-sub { font-size: 11px; color: var(--text-4); font-family: var(--mono); }
+  .doc-table { width: 100%; border-collapse: collapse; }
+  .doc-table th { padding: 9px 12px; text-align: left; font-size: 10px; font-family: var(--mono); color: var(--text-4); text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 1px solid var(--border); background: var(--bg); font-weight: 400; }
+  .doc-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 12.5px; color: var(--text); vertical-align: middle; }
+  .doc-table tr:hover td { background: var(--bg-2); }
+  .doc-table tr:last-child td { border-bottom: none; }
+  .doc-name { font-weight: 500; color: var(--white); margin-bottom: 1px; }
+  .doc-type { font-size: 10px; color: var(--text-3); font-family: var(--mono); }
+  .doc-action-btn { padding: 3px 8px; background: none; border: 1px solid var(--border); border-radius: 2px; font-size: 11px; color: var(--text-3); cursor: pointer; font-family: var(--mono); }
+  .doc-action-btn:hover { border-color: var(--border-light); color: var(--text); background: var(--bg-2); }
+  .risk-tag { padding: 2px 6px; border-radius: 2px; font-size: 10px; font-family: var(--mono); }
+  .risk-tag.low { background: #1a2a1a; color: #4ade80; border: 1px solid #1e3a1e; }
+  .risk-tag.medium { background: #2a1f0a; color: #fbbf24; border: 1px solid #4a3010; }
+  .risk-tag.high { background: #2a1010; color: #f87171; border: 1px solid #4a1515; }
+
+  /* WORKFLOW PIPELINE */
+  .pipeline-view { padding: 24px; }
+  .pipeline-stages { display: flex; align-items: flex-start; gap: 0; position: relative; }
+  .pipeline-stage { flex: 1; position: relative; }
+  .stage-header { padding: 10px 14px; background: var(--bg); border: 1px solid var(--border); border-radius: 3px 3px 0 0; border-bottom: none; }
+  .stage-title { font-size: 11px; font-family: var(--mono); font-weight: 500; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.06em; }
+  .stage-count { font-size: 10px; color: var(--text-4); font-family: var(--mono); margin-top: 2px; }
+  .stage-cards { background: var(--bg-1); border: 1px solid var(--border); border-radius: 0 0 3px 3px; padding: 8px; min-height: 120px; display: flex; flex-direction: column; gap: 6px; }
+  .stage-arrow { display: flex; align-items: center; padding: 0 8px; margin-top: 32px; color: var(--text-4); font-size: 14px; flex-shrink: 0; }
+  .kanban-card { background: var(--bg); border: 1px solid var(--border); border-radius: 3px; padding: 9px 10px; cursor: pointer; transition: border-color 0.1s; }
+  .kanban-card:hover { border-color: var(--border-light); }
+  .kanban-card-title { font-size: 12px; font-weight: 500; color: var(--text); margin-bottom: 4px; }
+  .kanban-card-meta { font-size: 10px; color: var(--text-3); font-family: var(--mono); display: flex; align-items: center; justify-content: space-between; }
+  .kanban-card-client { font-size: 10px; color: var(--text-4); font-family: var(--mono); margin-bottom: 3px; }
+
+  /* CLIENTS */
+  .client-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+  .client-card { background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: 16px; cursor: pointer; transition: border-color 0.15s; }
+  .client-card:hover { border-color: var(--border-light); }
+  .client-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; }
+  .client-initial { width: 34px; height: 34px; background: var(--bg-3); border: 1px solid var(--border-light); border-radius: 3px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px; color: var(--text-2); font-family: var(--mono); }
+  .client-name { font-size: 13px; font-weight: 600; color: var(--white); margin-bottom: 2px; }
+  .client-type { font-size: 11px; color: var(--text-3); font-family: var(--mono); }
+  .client-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .client-stat { padding: 7px 9px; background: var(--bg-2); border: 1px solid var(--border); border-radius: 3px; }
+  .client-stat-label { font-size: 10px; color: var(--text-4); font-family: var(--mono); margin-bottom: 2px; }
+  .client-stat-value { font-size: 12px; font-weight: 500; color: var(--text); font-family: var(--mono); }
+
+  /* COMPLIANCE */
+  .compliance-row { display: flex; gap: 16px; margin-bottom: 16px; }
+  .compliance-score-box { background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: 20px; text-align: center; width: 140px; flex-shrink: 0; }
+  .score-ring { width: 80px; height: 80px; margin: 0 auto 12px; position: relative; }
+  .score-ring svg { transform: rotate(-90deg); }
+  .score-ring circle { fill: none; stroke-width: 6; }
+  .score-ring .track { stroke: var(--bg-3); }
+  .score-ring .fill { stroke: var(--green); stroke-dasharray: 226; stroke-dashoffset: 34; stroke-linecap: round; transition: stroke-dashoffset 1s; }
+  .score-label { font-size: 22px; font-weight: 600; color: var(--white); font-family: var(--mono); letter-spacing: -1px; }
+  .score-sub { font-size: 10px; color: var(--text-3); font-family: var(--mono); }
+  .compliance-alerts { flex: 1; }
+  .alert-item { display: flex; gap: 12px; padding: 11px 14px; border: 1px solid var(--border); border-radius: 3px; margin-bottom: 8px; background: var(--bg); align-items: flex-start; }
+  .alert-icon { width: 22px; height: 22px; border-radius: 2px; display: flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0; }
+  .alert-icon.high { background: #2a1010; color: var(--red); }
+  .alert-icon.medium { background: #2a1f0a; color: var(--amber); }
+  .alert-icon.low { background: #1a2a1a; color: var(--green); }
+  .alert-body { flex: 1; }
+  .alert-title { font-size: 12.5px; font-weight: 500; color: var(--white); margin-bottom: 2px; }
+  .alert-desc { font-size: 11px; color: var(--text-3); line-height: 1.4; }
+  .alert-time { font-size: 10px; font-family: var(--mono); color: var(--text-4); white-space: nowrap; }
+
+  /* REPORTS */
+  .report-list { display: flex; flex-direction: column; gap: 8px; }
+  .report-row { display: flex; align-items: center; gap: 14px; padding: 12px 16px; background: var(--bg); border: 1px solid var(--border); border-radius: 3px; cursor: pointer; transition: border-color 0.1s; }
+  .report-row:hover { border-color: var(--border-light); }
+  .report-icon { width: 32px; height: 32px; background: var(--bg-3); border: 1px solid var(--border-light); border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+  .report-info { flex: 1; }
+  .report-name { font-size: 13px; font-weight: 500; color: var(--white); margin-bottom: 2px; }
+  .report-meta { font-size: 11px; color: var(--text-3); font-family: var(--mono); }
+  .report-actions { display: flex; gap: 6px; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 2px; }
+
+  /* PROCESSING ANIMATION */
+  .processing-step { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-size: 11.5px; color: var(--text-2); font-family: var(--mono); }
+  .processing-step.done { color: var(--green); }
+  .processing-step.running { color: var(--blue); }
+  .processing-step.pending { color: var(--text-4); }
+  .step-icon { font-size: 12px; width: 16px; text-align: center; }
+  .spinner { display: inline-block; width: 12px; height: 12px; border: 1.5px solid var(--bg-3); border-top-color: var(--blue); border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to{transform:rotate(360deg)} }
+
+  /* MINI CHART */
+  .sparkline { height: 30px; display: flex; align-items: flex-end; gap: 2px; }
+  .spark-bar { background: var(--bg-3); border-radius: 1px 1px 0 0; flex: 1; transition: all 0.3s; }
+  .spark-bar:hover { background: var(--text-3); }
+  .spark-bar.highlight { background: var(--white); }
+
+  /* SETTINGS */
+  .settings-section { margin-bottom: 24px; }
+  .settings-section-title { font-size: 11px; font-family: var(--mono); color: var(--text-4); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .settings-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .settings-row:last-child { border-bottom: none; }
+  .settings-label { font-size: 13px; color: var(--text); }
+  .settings-desc { font-size: 11px; color: var(--text-3); font-family: var(--mono); margin-top: 2px; }
+  .toggle { position: relative; width: 36px; height: 20px; cursor: pointer; }
+  .toggle input { display: none; }
+  .toggle-track { position: absolute; inset: 0; background: var(--bg-3); border: 1px solid var(--border-light); border-radius: 10px; transition: 0.2s; }
+  .toggle input:checked + .toggle-track { background: var(--white); border-color: var(--white); }
+  .toggle-thumb { position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; background: var(--text-3); border-radius: 50%; transition: 0.2s; }
+  .toggle input:checked ~ .toggle-thumb { left: 19px; background: #0a0a0a; }
+  .settings-input { background: var(--bg-2); border: 1px solid var(--border); border-radius: 3px; padding: 6px 10px; font-size: 12px; color: var(--text); font-family: var(--font); outline: none; width: 220px; }
+  .settings-input:focus { border-color: var(--border-light); }
+
+  /* MODAL */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 200; display: none; align-items: center; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--bg); border: 1px solid var(--border-light); border-radius: 4px; width: 480px; max-height: 80vh; overflow-y: auto; }
+  .modal-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .modal-title { font-size: 14px; font-weight: 600; color: var(--white); }
+  .modal-close { background: none; border: none; color: var(--text-3); cursor: pointer; font-size: 18px; line-height: 1; }
+  .modal-close:hover { color: var(--text); }
+  .modal-body { padding: 20px; }
+  .form-group { margin-bottom: 14px; }
+  .form-label { font-size: 11px; font-family: var(--mono); color: var(--text-3); margin-bottom: 5px; display: block; text-transform: uppercase; letter-spacing: 0.04em; }
+  .form-input { width: 100%; background: var(--bg-2); border: 1px solid var(--border); border-radius: 3px; padding: 7px 10px; font-size: 12.5px; color: var(--text); font-family: var(--font); outline: none; }
+  .form-input:focus { border-color: var(--border-light); }
+  .form-select { width: 100%; background: var(--bg-2); border: 1px solid var(--border); border-radius: 3px; padding: 7px 10px; font-size: 12.5px; color: var(--text); font-family: var(--font); outline: none; appearance: none; }
+  .modal-footer { padding: 14px 20px; border-top: 1px solid var(--border); display: flex; gap: 8px; justify-content: flex-end; }
+
+  /* RESPONSIVE */
+  @media (max-width: 1100px) {
+    .metrics-grid { grid-template-columns: repeat(2,1fr); }
+    .two-col { grid-template-columns: 1fr; }
+    .ai-workspace { grid-template-columns: 1fr; }
+    .ai-sidebar { display: none; }
+  }
+  @media (max-width: 768px) {
+    :root { --sidebar-w: 52px; }
+    .brand-name, .brand-tag, .nav-item span, .nav-badge { display: none; }
+    .nav-icon { width: 100%; text-align: center; }
+    .nav-item { padding: 10px; justify-content: center; }
+    .sidebar-footer { display: none; }
+  }
+
+  .doc-ocr-result { background: var(--bg-2); border: 1px solid var(--border); border-radius: 3px; padding: 12px; font-size: 11.5px; font-family: var(--mono); color: var(--text-2); line-height: 1.6; margin-top: 12px; }
+  .section-divider { height: 1px; background: var(--border); margin: 16px 0; }
+  .empty-state { padding: 40px; text-align: center; color: var(--text-4); }
+  .empty-state-icon { font-size: 24px; margin-bottom: 8px; opacity: 0.4; }
+  .empty-state-text { font-size: 12px; font-family: var(--mono); }
+  .tag { display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 2px; font-size: 10px; font-family: var(--mono); background: var(--bg-3); border: 1px solid var(--border-light); color: var(--text-3); margin-right: 4px; }
+  .inline-alert { padding: 8px 12px; background: #2a1f0a; border: 1px solid #4a3010; border-radius: 3px; font-size: 11.5px; color: #fbbf24; font-family: var(--mono); margin-bottom: 12px; }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-brand">
+      <div class="brand-mark">LA</div>
+      <div>
+        <div class="brand-name">Ledger AI</div>
+        <div class="brand-tag">v2.4.1 — enterprise</div>
+      </div>
+    </div>
+    <div class="header-center">
+      <div class="header-search">
+        <span>/</span>
+        <input type="text" placeholder="Search clients, documents, workflows...">
+      </div>
+      <div class="status-pill">
+        <div class="status-dot"></div>
+        <span>AI Agent Active</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="notif-btn" onclick="showNotifications()">
+        <span style="font-size:12px;">&#9679;</span>
+        <div class="notif-badge">3</div>
+      </button>
+      <div class="avatar" title="Sarah Chen — Partner">SC</div>
+    </div>
+  </header>
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="nav-section">
+      <div class="nav-label">Main</div>
+      <div class="nav-item active" onclick="navigate('dashboard', this)">
+        <div class="nav-icon">&#9632;</div>
+        <span>Dashboard</span>
+      </div>
+      <div class="nav-item" onclick="navigate('clients', this)">
+        <div class="nav-icon">&#9675;</div>
+        <span>Clients</span>
+        <div class="nav-badge">24</div>
+      </div>
+      <div class="nav-item" onclick="navigate('documents', this)">
+        <div class="nav-icon">&#9645;</div>
+        <span>Documents</span>
+        <div class="nav-badge">12</div>
+      </div>
+      <div class="nav-item" onclick="navigate('workflows', this)">
+        <div class="nav-icon">&#9654;</div>
+        <span>Workflows</span>
+        <div class="nav-badge">8</div>
+      </div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Operations</div>
+      <div class="nav-item" onclick="navigate('compliance', this)">
+        <div class="nav-icon">&#9670;</div>
+        <span>Compliance</span>
+        <div class="nav-badge alert">3</div>
+      </div>
+      <div class="nav-item" onclick="navigate('ai-agent', this)">
+        <div class="nav-icon">&#9651;</div>
+        <span>AI Agent</span>
+      </div>
+      <div class="nav-item" onclick="navigate('reports', this)">
+        <div class="nav-icon">&#9646;</div>
+        <span>Reports</span>
+      </div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">System</div>
+      <div class="nav-item" onclick="navigate('settings', this)">
+        <div class="nav-icon">&#9733;</div>
+        <span>Settings</span>
+      </div>
+    </div>
+    <div class="sidebar-footer">
+      <div class="ai-status">
+        <div class="ai-status-dot"></div>
+        <div class="ai-status-text">Agent processing<br>4 tasks</div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- DASHBOARD PAGE -->
+  <main class="main active" id="page-dashboard">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Operations Dashboard</div>
+        <div class="page-tabs">
+          <div class="page-tab active">Overview</div>
+          <div class="page-tab">Analytics</div>
+          <div class="page-tab">Team</div>
+        </div>
+      </div>
+      <div class="page-actions">
+        <button class="btn btn-ghost" onclick="openModal('new-workflow')">New Workflow</button>
+        <button class="btn btn-primary" onclick="navigate('ai-agent', document.querySelector('[onclick*=ai-agent]'))">Open AI Agent</button>
+      </div>
+    </div>
+    <div class="content">
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-label">Active Clients</div>
+          <div class="metric-value" id="m-clients">24</div>
+          <div class="metric-delta up">+3 this month</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Pending Documents</div>
+          <div class="metric-value" id="m-docs">47</div>
+          <div class="metric-delta down">12 overdue</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Open Tasks</div>
+          <div class="metric-value" id="m-tasks">83</div>
+          <div class="metric-delta neutral">6 assigned to AI</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Compliance Alerts</div>
+          <div class="metric-value" id="m-alerts" style="color:var(--red)">3</div>
+          <div class="metric-delta down">2 high priority</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <!-- WORKFLOW QUEUE -->
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">Workflow Queue</div>
+              <span class="panel-action" onclick="navigate('workflows', document.querySelector('[onclick*=workflows]'))">View all</span>
+            </div>
+            <div id="workflow-queue">
+              <div class="workflow-item" onclick="openWorkflowDetail('tax')">
+                <div class="workflow-icon">T</div>
+                <div class="workflow-info">
+                  <div class="workflow-name">Tax Return Processing — FY2024</div>
+                  <div class="workflow-meta">Meridian Corp — 8 clients remaining</div>
+                </div>
+                <div class="workflow-status">
+                  <div class="progress-mini"><div class="progress-fill" style="width:65%"></div></div>
+                  <div class="status-tag in-progress">In Progress</div>
+                </div>
+              </div>
+              <div class="workflow-item" onclick="openWorkflowDetail('onboard')">
+                <div class="workflow-icon">O</div>
+                <div class="workflow-info">
+                  <div class="workflow-name">Client Onboarding — 3 new</div>
+                  <div class="workflow-meta">Awaiting AML/KYC documents</div>
+                </div>
+                <div class="workflow-status">
+                  <div class="progress-mini"><div class="progress-fill" style="width:30%"></div></div>
+                  <div class="status-tag pending">Pending</div>
+                </div>
+              </div>
+              <div class="workflow-item" onclick="openWorkflowDetail('payroll')">
+                <div class="workflow-icon">P</div>
+                <div class="workflow-info">
+                  <div class="workflow-name">Payroll Review — March 2025</div>
+                  <div class="workflow-meta">Northgate Ltd — variance detected</div>
+                </div>
+                <div class="workflow-status">
+                  <div class="progress-mini"><div class="progress-fill" style="width:90%"></div></div>
+                  <div class="status-tag review">Review</div>
+                </div>
+              </div>
+              <div class="workflow-item" onclick="openWorkflowDetail('reg')">
+                <div class="workflow-icon">R</div>
+                <div class="workflow-info">
+                  <div class="workflow-name">Company Registration — Apex Ventures</div>
+                  <div class="workflow-meta">Missing director ID — AI flagged</div>
+                </div>
+                <div class="workflow-status">
+                  <div class="progress-mini"><div class="progress-fill" style="width:45%"></div></div>
+                  <div class="status-tag blocked">Blocked</div>
+                </div>
+              </div>
+              <div class="workflow-item">
+                <div class="workflow-icon">V</div>
+                <div class="workflow-info">
+                  <div class="workflow-name">VAT Return Submission — Q4 2024</div>
+                  <div class="workflow-meta">Sterling Dynamics — due in 4 days</div>
+                </div>
+                <div class="workflow-status">
+                  <div class="progress-mini"><div class="progress-fill" style="width:100%"></div></div>
+                  <div class="status-tag completed">Completed</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ACTIVITY FEED -->
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">AI Activity Feed</div>
+              <span class="panel-action" id="feed-toggle" onclick="toggleFeed()">Pause</span>
+            </div>
+            <div id="activity-feed" style="max-height:280px;overflow-y:auto;">
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT SIDEBAR PANEL -->
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">AI Actions — Today</div>
+            </div>
+            <div class="ai-actions-list" id="ai-actions-today"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">Document Pipeline</div>
+            </div>
+            <div style="padding:14px 16px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <span style="font-size:11px;font-family:var(--mono);color:var(--text-3);">OCR Processing</span>
+                <span style="font-size:11px;font-family:var(--mono);color:var(--text);">23</span>
+              </div>
+              <div style="height:3px;background:var(--bg-3);border-radius:1px;overflow:hidden;margin-bottom:12px;">
+                <div style="height:100%;width:72%;background:var(--blue);border-radius:1px;"></div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <span style="font-size:11px;font-family:var(--mono);color:var(--text-3);">Validation Queue</span>
+                <span style="font-size:11px;font-family:var(--mono);color:var(--text);">8</span>
+              </div>
+              <div style="height:3px;background:var(--bg-3);border-radius:1px;overflow:hidden;margin-bottom:12px;">
+                <div style="height:100%;width:34%;background:var(--amber);border-radius:1px;"></div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <span style="font-size:11px;font-family:var(--mono);color:var(--text-3);">Risk Flagged</span>
+                <span style="font-size:11px;font-family:var(--mono);color:var(--red);">3</span>
+              </div>
+              <div style="height:3px;background:var(--bg-3);border-radius:1px;overflow:hidden;margin-bottom:12px;">
+                <div style="height:100%;width:12%;background:var(--red);border-radius:1px;"></div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <span style="font-size:11px;font-family:var(--mono);color:var(--text-3);">Completed Today</span>
+                <span style="font-size:11px;font-family:var(--mono);color:var(--green);">41</span>
+              </div>
+              <div style="height:3px;background:var(--bg-3);border-radius:1px;overflow:hidden;">
+                <div style="height:100%;width:88%;background:var(--green);border-radius:1px;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">Weekly Volume</div>
+            </div>
+            <div style="padding:14px 16px;">
+              <div class="sparkline" id="sparkline"></div>
+              <div style="display:flex;justify-content:space-between;margin-top:6px;">
+                <span style="font-size:10px;font-family:var(--mono);color:var(--text-4);">Mon</span>
+                <span style="font-size:10px;font-family:var(--mono);color:var(--text-4);">Fri</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- CLIENTS PAGE -->
+  <main class="main" id="page-clients">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Client Directory</div>
+        <div class="page-tabs">
+          <div class="page-tab active">All Clients</div>
+          <div class="page-tab">Active</div>
+          <div class="page-tab">Onboarding</div>
+          <div class="page-tab">Archived</div>
+        </div>
+      </div>
+      <div class="page-actions">
+        <button class="btn btn-ghost">Filter</button>
+        <button class="btn btn-primary" onclick="openModal('new-client')">Add Client</button>
+      </div>
+    </div>
+    <div class="content">
+      <div class="client-grid" id="client-grid"></div>
+    </div>
+  </main>
+
+  <!-- DOCUMENTS PAGE -->
+  <main class="main" id="page-documents">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Document Processing</div>
+        <div class="page-tabs">
+          <div class="page-tab active">All Documents</div>
+          <div class="page-tab">Pending OCR</div>
+          <div class="page-tab">Flagged</div>
+          <div class="page-tab">Validated</div>
+        </div>
+      </div>
+      <div class="page-actions">
+        <button class="btn btn-ghost">Export</button>
+        <button class="btn btn-primary" onclick="document.getElementById('file-upload').click()">Upload Documents</button>
+        <input type="file" id="file-upload" multiple style="display:none" onchange="handleFileUpload(this)">
+      </div>
+    </div>
+    <div class="content">
+      <div class="doc-upload-zone" onclick="document.getElementById('file-upload').click()" id="drop-zone">
+        <div class="upload-icon">&#9645;</div>
+        <div class="upload-text">Drop files here or click to upload</div>
+        <div class="upload-sub">PDF, XLSX, DOCX, PNG, JPG — max 50MB per file</div>
+      </div>
+      <div id="processing-panel" style="display:none;" class="panel" style="margin-bottom:16px;">
+        <div class="panel-header"><div class="panel-title">Processing</div></div>
+        <div style="padding:14px 16px;" id="processing-steps"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Document Library</div>
+          <span class="panel-action">Sort by: Date</span>
+        </div>
+        <table class="doc-table" id="doc-table">
+          <thead>
+            <tr>
+              <th>Document</th>
+              <th>Client</th>
+              <th>Type</th>
+              <th>Status</th>
+              <th>Risk</th>
+              <th>Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="doc-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- WORKFLOWS PAGE -->
+  <main class="main" id="page-workflows">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Workflow Engine</div>
+        <div class="page-tabs">
+          <div class="page-tab active">Pipeline View</div>
+          <div class="page-tab">List View</div>
+          <div class="page-tab">Templates</div>
+        </div>
+      </div>
+      <div class="page-actions">
+        <button class="btn btn-ghost">Configure</button>
+        <button class="btn btn-primary" onclick="openModal('new-workflow')">New Workflow</button>
+      </div>
+    </div>
+    <div class="pipeline-view">
+      <div class="inline-alert">AI Agent is actively managing 4 workflows — 2 require human review before proceeding</div>
+      <div class="pipeline-stages" id="pipeline-stages"></div>
+    </div>
+  </main>
+
+  <!-- COMPLIANCE PAGE -->
+  <main class="main" id="page-compliance">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Compliance Monitor</div>
+        <div class="page-tabs">
+          <div class="page-tab active">Alerts</div>
+          <div class="page-tab">AML/KYC</div>
+          <div class="page-tab">Regulatory</div>
+          <div class="page-tab">Audit Log</div>
+        </div>
+      </div>
+      <div class="page-actions">
+        <button class="btn btn-ghost">Export Report</button>
+        <button class="btn btn-primary">Run Compliance Scan</button>
+      </div>
+    </div>
+    <div class="content">
+      <div class="compliance-row">
+        <div class="compliance-score-box">
+          <div class="score-ring">
+            <svg viewBox="0 0 80 80" width="80" height="80">
+              <circle class="track" cx="40" cy="40" r="36"/>
+              <circle class="fill" cx="40" cy="40" r="36"/>
+            </svg>
+            <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;">
+              <div class="score-label">85</div>
+            </div>
+          </div>
+          <div class="score-sub">Compliance Score</div>
+        </div>
+        <div class="compliance-alerts" id="compliance-alerts"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><div class="panel-title">Regulatory Checklist</div></div>
+        <div style="padding:0;" id="reg-checklist"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- AI AGENT PAGE -->
+  <main class="main" id="page-ai-agent">
+    <div class="page-header">
+      <div>
+        <div class="page-title">AI Agent Workspace</div>
+        <div class="page-tabs">
+          <div class="page-tab active">Chat</div>
+          <div class="page-tab">Automations</div>
+          <div class="page-tab">Logs</div>
+        </div>
+      </div>
+      <div class="page-actions">
+        <button class="btn btn-ghost" onclick="clearChat()">Clear Chat</button>
+        <button class="btn btn-primary">Configure Agent</button>
+      </div>
+    </div>
+    <div class="ai-workspace">
+      <div class="chat-area">
+        <div class="chat-messages" id="chat-messages">
+          <div class="msg">
+            <div class="msg-avatar ai-av">AI</div>
+            <div class="msg-body">
+              <div class="msg-sender">Ledger AI Agent</div>
+              <div class="msg-bubble ai">Good morning. I'm your AI accounting operations agent. I can help you register companies, process documents, manage client onboarding, run compliance checks, and coordinate workflows across your team. What would you like to work on?</div>
+              <div class="msg-time">Now</div>
+            </div>
+          </div>
+        </div>
+        <div class="chat-input-area">
+          <div class="quick-prompts">
+            <button class="quick-prompt" onclick="sendQuickPrompt('Register a new company')">Register company</button>
+            <button class="quick-prompt" onclick="sendQuickPrompt('Run a compliance check on Meridian Corp')">Compliance check</button>
+            <button class="quick-prompt" onclick="sendQuickPrompt('What documents are missing for current onboarding?')">Missing documents</button>
+            <button class="quick-prompt" onclick="sendQuickPrompt('Summarize today\'s AI actions')">Today\'s summary</button>
+            <button class="quick-prompt" onclick="sendQuickPrompt('Escalate Northgate payroll variance to senior review')">Escalate issue</button>
+          </div>
+          <div class="chat-input-row">
+            <textarea class="chat-input" id="chat-input" placeholder="Ask the AI agent anything..." rows="1" onkeydown="handleChatKey(event)" oninput="autoResize(this)"></textarea>
+            <button class="chat-send" onclick="sendChatMessage()">Send</button>
+          </div>
+        </div>
+      </div>
+      <div class="ai-sidebar">
+        <div class="panel-header" style="position:sticky;top:0;background:var(--bg);z-index:10;">
+          <div class="panel-title">Live AI Actions</div>
+          <span class="panel-action">History</span>
+        </div>
+        <div class="ai-actions-list" id="live-ai-actions"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- REPORTS PAGE -->
+  <main class="main" id="page-reports">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Reports &amp; Analytics</div>
+        <div class="page-tabs">
+          <div class="page-tab active">Generated</div>
+          <div class="page-tab">Templates</div>
+          <div class="page-tab">Scheduled</div>
+        </div>
+      </div>
+      <div class="page-actions">
+        <button class="btn btn-primary">Generate Report</button>
+      </div>
+    </div>
+    <div class="content">
+      <div class="report-list" id="report-list"></div>
+    </div>
+  </main>
+
+  <!-- SETTINGS PAGE -->
+  <main class="main" id="page-settings">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Settings</div>
+        <div class="page-tabs">
+          <div class="page-tab active">General</div>
+          <div class="page-tab">AI Agent</div>
+          <div class="page-tab">Integrations</div>
+          <div class="page-tab">Team</div>
+        </div>
+      </div>
+      <div class="page-actions">
+        <button class="btn btn-primary">Save Changes</button>
+      </div>
+    </div>
+    <div class="content" style="max-width:680px;">
+      <div class="settings-section">
+        <div class="settings-section-title">Firm Details</div>
+        <div class="settings-row">
+          <div><div class="settings-label">Firm Name</div></div>
+          <input class="settings-input" value="Sterling &amp; Partners LLP" type="text">
+        </div>
+        <div class="settings-row">
+          <div><div class="settings-label">Registered Number</div></div>
+          <input class="settings-input" value="SC842710" type="text">
+        </div>
+        <div class="settings-row">
+          <div><div class="settings-label">Primary Email</div></div>
+          <input class="settings-input" value="ops@sterling-partners.co.uk" type="text">
+        </div>
+      </div>
+      <div class="settings-section">
+        <div class="settings-section-title">AI Agent Configuration</div>
+        <div class="settings-row">
+          <div><div class="settings-label">Auto-send client reminders</div><div class="settings-desc">Agent sends document requests automatically</div></div>
+          <label class="toggle"><input type="checkbox" checked><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+        </div>
+        <div class="settings-row">
+          <div><div class="settings-label">Auto-escalate compliance issues</div><div class="settings-desc">High-risk items routed to senior partner</div></div>
+          <label class="toggle"><input type="checkbox" checked><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+        </div>
+        <div class="settings-row">
+          <div><div class="settings-label">OCR on document upload</div><div class="settings-desc">Automatically extract data from uploaded files</div></div>
+          <label class="toggle"><input type="checkbox" checked><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+        </div>
+        <div class="settings-row">
+          <div><div class="settings-label">Nightly workflow summary</div><div class="settings-desc">AI generates end-of-day report email</div></div>
+          <label class="toggle"><input type="checkbox"><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+        </div>
+        <div class="settings-row">
+          <div><div class="settings-label">Risk threshold</div><div class="settings-desc">Documents above this score get flagged for review</div></div>
+          <select class="settings-input" style="width:120px;">
+            <option>Medium</option>
+            <option selected>High</option>
+            <option>Critical only</option>
+          </select>
+        </div>
+      </div>
+      <div class="settings-section">
+        <div class="settings-section-title">Notifications</div>
+        <div class="settings-row">
+          <div><div class="settings-label">Compliance alert notifications</div></div>
+          <label class="toggle"><input type="checkbox" checked><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+        </div>
+        <div class="settings-row">
+          <div><div class="settings-label">Workflow completion notifications</div></div>
+          <label class="toggle"><input type="checkbox" checked><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModalOnOverlay(event)">
+  <div class="modal" id="modal-content"></div>
+</div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────────────
+
+const clients = [
+  { id: 1, name: 'Meridian Corp', type: 'Ltd Company', docs: 12, tasks: 8, status: 'Active', compliance: 'Clear', value: '£48,000', sector: 'Technology' },
+  { id: 2, name: 'Northgate Ltd', type: 'Ltd Company', docs: 7, tasks: 3, status: 'Active', compliance: 'Review', value: '£24,500', sector: 'Manufacturing' },
+  { id: 3, name: 'Apex Ventures', type: 'Partnership', docs: 2, tasks: 11, status: 'Onboarding', compliance: 'Pending', value: '£12,000', sector: 'Investment' },
+  { id: 4, name: 'Sterling Dynamics', type: 'Ltd Company', docs: 18, tasks: 2, status: 'Active', compliance: 'Clear', value: '£67,200', sector: 'Retail' },
+  { id: 5, name: 'Blue Fin Advisory', type: 'LLP', docs: 9, tasks: 5, status: 'Active', compliance: 'Clear', value: '£31,800', sector: 'Financial Services' },
+  { id: 6, name: 'Vantage Property', type: 'Ltd Company', docs: 4, tasks: 6, status: 'Active', compliance: 'Alert', value: '£89,000', sector: 'Real Estate' },
+];
+
+const documents = [
+  { id: 1, name: 'Annual Accounts 2024', client: 'Meridian Corp', type: 'Financial', status: 'Validated', risk: 'low', date: '2025-03-10', size: '2.4MB' },
+  { id: 2, name: 'Director ID — James Okafor', client: 'Apex Ventures', type: 'Identity', status: 'Missing fields', risk: 'high', date: '2025-03-09', size: '890KB' },
+  { id: 3, name: 'Payroll Summary March 2025', client: 'Northgate Ltd', type: 'Payroll', status: 'Flagged', risk: 'medium', date: '2025-03-11', size: '1.1MB' },
+  { id: 4, name: 'VAT Return Q4 2024', client: 'Sterling Dynamics', type: 'Tax', status: 'Validated', risk: 'low', date: '2025-03-08', size: '456KB' },
+  { id: 5, name: 'Incorporation Certificate', client: 'Apex Ventures', type: 'Legal', status: 'Processing', risk: 'low', date: '2025-03-11', size: '3.2MB' },
+  { id: 6, name: 'Bank Statements — Feb 2025', client: 'Vantage Property', type: 'Financial', status: 'Flagged', risk: 'high', date: '2025-03-07', size: '5.8MB' },
+];
+
+const aiActionsData = [
+  { type: 'sending', label: 'Sent document reminder to Apex Ventures', sub: 'Director ID missing — onboarding blocked', status: 'done', time: '09:14' },
+  { type: 'creating', label: 'Created payroll review task', sub: 'Northgate Ltd — variance £2,400 detected', status: 'done', time: '09:22' },
+  { type: 'updating', label: 'Updated Meridian Corp workflow', sub: 'Stage advanced to Accountant Review', status: 'done', time: '09:35' },
+  { type: 'flagging', label: 'Escalated Vantage Property alert', sub: 'Unusual transaction pattern flagged', status: 'running', time: '09:41' },
+  { type: 'creating', label: 'Generated Q4 compliance summary', sub: '3 clients reviewed — report attached', status: 'done', time: '10:02' },
+  { type: 'sending', label: 'Reminder sent — Blue Fin Advisory', sub: 'Annual returns due in 14 days', status: 'running', time: '10:18' },
+];
+
+const activityItems = [
+  { type: 'ai', action: '<strong>AI Agent</strong> verified identity documents for Apex Ventures onboarding', time: '2 min ago' },
+  { type: 'alert', action: '<strong>Compliance Alert</strong> — Vantage Property transaction flagged for AML review', time: '8 min ago' },
+  { type: 'system', action: '<strong>Workflow completed</strong> — VAT Return Q4 2024 submitted for Sterling Dynamics', time: '15 min ago' },
+  { type: 'ai', action: '<strong>AI Agent</strong> sent automated reminder to Northgate Ltd regarding March payroll documentation', time: '24 min ago' },
+  { type: 'system', action: '<strong>Document processed</strong> — OCR extraction complete on 4 files from Meridian Corp', time: '31 min ago' },
+  { type: 'info', action: '<strong>Task created</strong> — Senior review required for Northgate payroll variance (£2,400)', time: '45 min ago' },
+  { type: 'ai', action: '<strong>AI Agent</strong> advanced Meridian Corp workflow to Accountant Review stage', time: '1 hr ago' },
+];
+
+const pipelineStages = [
+  { title: 'Client Request', count: 3, cards: [
+    { title: 'Register Apex Ventures', client: 'Apex Ventures', tag: 'pending', date: 'Today' },
+    { title: 'VAT Reclaim — Q1 2025', client: 'Blue Fin Advisory', tag: 'pending', date: 'Today' },
+  ]},
+  { title: 'Document Collection', count: 4, cards: [
+    { title: 'FY2024 Annual Accounts', client: 'Meridian Corp', tag: 'in-progress', date: 'Due Mar 15' },
+    { title: 'Director ID Docs', client: 'Apex Ventures', tag: 'blocked', date: 'Overdue' },
+  ]},
+  { title: 'Validation', count: 2, cards: [
+    { title: 'Payroll March 2025', client: 'Northgate Ltd', tag: 'review', date: 'Due Mar 12' },
+  ]},
+  { title: 'Compliance Check', count: 1, cards: [
+    { title: 'AML Check — Vantage', client: 'Vantage Property', tag: 'blocked', date: 'Flagged' },
+  ]},
+  { title: 'Accountant Review', count: 2, cards: [
+    { title: 'Tax Return — Sterling', client: 'Sterling Dynamics', tag: 'review', date: 'Due Mar 14' },
+  ]},
+  { title: 'Completed', count: 8, cards: [
+    { title: 'VAT Return Q4 2024', client: 'Sterling Dynamics', tag: 'completed', date: 'Mar 8' },
+    { title: 'Payroll Feb 2025', client: 'Meridian Corp', tag: 'completed', date: 'Mar 5' },
+  ]},
+];
+
+const complianceAlerts = [
+  { severity: 'high', icon: '!', title: 'AML Flag — Vantage Property', desc: 'Unusual cash transaction pattern identified. Three transactions above £8,000 threshold in 48-hour window. Requires SAR consideration.', time: '8 min ago' },
+  { severity: 'high', icon: '!', title: 'Missing KYC — Apex Ventures', desc: 'Director identity verification incomplete. Company registration cannot proceed. Document reminder sent automatically.', time: '2 hr ago' },
+  { severity: 'medium', icon: '~', title: 'Payroll Variance — Northgate Ltd', desc: 'March payroll 14% above prior month average (£2,400). No supporting documentation provided. Escalated to partner.', time: '1 day ago' },
+];
+
+const regChecklist = [
+  { label: 'GDPR Data Processing Register', status: 'complete' },
+  { label: 'AML Policy Review — Annual', status: 'complete' },
+  { label: 'Companies House Filings Current', status: 'complete' },
+  { label: 'Client Risk Assessments Updated', status: 'warning' },
+  { label: 'PII Data Audit', status: 'warning' },
+  { label: 'HMRC MTD Compliance', status: 'complete' },
+  { label: 'FRC Ethical Standards Review', status: 'pending' },
+];
+
+const reports = [
+  { icon: 'T', name: 'Q4 2024 Tax Compliance Summary', meta: 'Generated by AI — 12 Mar 2025 — 24 clients', tags: ['PDF', 'Compliance'] },
+  { icon: 'P', name: 'March 2025 Payroll Review Report', meta: 'Generated — 11 Mar 2025 — 6 clients', tags: ['XLSX', 'Payroll'] },
+  { icon: 'A', name: 'AML Risk Assessment — Q1 2025', meta: 'Generated by AI — 10 Mar 2025', tags: ['PDF', 'AML', 'High Priority'] },
+  { icon: 'C', name: 'Client Profitability Analysis FY2024', meta: 'Generated — 8 Mar 2025 — 24 clients', tags: ['XLSX', 'Analytics'] },
+  { icon: 'W', name: 'Workflow Efficiency Report — Feb 2025', meta: 'Auto-generated by AI — 28 Feb 2025', tags: ['PDF', 'Internal'] },
+];
+
+// ─── AI CONVERSATION ─────────────────────────────────────────────────────────
+
+const aiResponses = {
+  'register': [
+    "I'll initiate a new company registration workflow. To proceed, I'll need:\n\n— Company name and proposed registered address\n— Director(s) full legal name, DOB, and residential address\n— Share structure and shareholder details\n— SIC code for primary business activity\n\nPlease upload identification documents for all directors. I'll verify them automatically and flag any issues before we proceed.",
+    "Documents received. Running OCR extraction and identity verification now...\n\nVerification complete:\n- Passport: VALID\n- Proof of address: VALID\n- Director consent form: SIGNED\n\nCompany registration workflow created. Submitting to Companies House API. Expected completion: 24-48 hours. I'll notify you when the certificate of incorporation is issued."
+  ],
+  'compliance': [
+    "Running compliance scan on Meridian Corp...\n\nChecks completed:\n\n[PASS] AML risk assessment — Low risk profile\n[PASS] KYC documentation — All current\n[PASS] Beneficial ownership register — Filed\n[WARN] Client risk assessment — Due for annual review (overdue 12 days)\n[PASS] Source of funds — Verified\n\nOverall status: SATISFACTORY. I've created a task to update the annual client risk assessment. Shall I auto-send the standard risk questionnaire to the client?",
+  ],
+  'missing': [
+    "Reviewing all active onboarding workflows for missing documentation:\n\n1. Apex Ventures (Company Registration)\n   — Director ID: James Okafor — MISSING\n   — Proof of address: All directors — RECEIVED\n   — Memorandum of Association — RECEIVED\n\n2. Blue Fin Advisory (New Client Onboarding)\n   — Latest bank statements (3 months) — MISSING\n   — Professional indemnity insurance — MISSING\n\nI've queued automated reminders for both clients. Expected response time: 2 business days. Should I escalate Apex Ventures given the registration deadline?"
+  ],
+  'summary': [
+    "Today's AI Agent Activity Summary (as of now):\n\n— 6 automated actions completed\n— 23 documents processed via OCR\n— 4 client reminders sent\n— 2 compliance issues flagged\n— 3 workflow stages advanced\n— 1 task escalated to senior partner\n\nHighlights: Vantage Property AML flag requires your attention. Northgate payroll variance escalated to Sarah Chen. Meridian Corp workflow is on track — estimated completion Thursday.\n\nNext scheduled actions: EOD compliance digest at 17:30."
+  ],
+  'escalate': [
+    "Escalating Northgate Ltd payroll variance to senior review.\n\nEscalation package created:\n— Variance amount: £2,400 (14.2% above average)\n— Affected period: March 2025\n— Supporting documentation: None provided\n— Prior month comparison: Attached\n— AI risk score: MEDIUM\n\nTask assigned to Sarah Chen (Senior Partner). Priority: HIGH. Deadline: 13 March 2025 EOD.\n\nNotification sent via email and in-app. Client has been placed on hold pending review. Shall I draft a holding message to the client?"
+  ],
+  'default': [
+    "I've received your request. Let me pull the relevant data and process this for you.\n\nChecking client records, active workflows, and document status... This will take a moment.",
+    "Understood. I'll handle that now. I'm cross-referencing against current workflows and compliance requirements. I'll flag any blockers or missing information as I proceed.",
+    "Noted. Initiating the relevant workflow. I'll update the activity feed as each step completes and notify you if any human review is required.",
+  ]
+};
+
+function getAIResponse(input) {
+  const lower = input.toLowerCase();
+  if (lower.includes('register') || lower.includes('company') || lower.includes('incorporation')) return aiResponses.register[Math.floor(Math.random() * aiResponses.register.length)];
+  if (lower.includes('compliance') || lower.includes('aml') || lower.includes('kyc')) return aiResponses.compliance[0];
+  if (lower.includes('missing') || lower.includes('document')) return aiResponses.missing[0];
+  if (lower.includes('summary') || lower.includes('today') || lower.includes('action')) return aiResponses.summary[0];
+  if (lower.includes('escalat') || lower.includes('northgate') || lower.includes('payroll') || lower.includes('variance')) return aiResponses.escalate[0];
+  return aiResponses.default[Math.floor(Math.random() * aiResponses.default.length)];
+}
+
+// ─── NAVIGATION ───────────────────────────────────────────────────────────────
+
+function navigate(page, el) {
+  document.querySelectorAll('.main').forEach(m => m.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const pageEl = document.getElementById('page-' + page);
+  if (pageEl) pageEl.classList.add('active');
+  if (el) el.classList.add('active');
+}
+
+// ─── RENDER FUNCTIONS ─────────────────────────────────────────────────────────
+
+function renderClients() {
+  const grid = document.getElementById('client-grid');
+  if (!grid) return;
+  grid.innerHTML = clients.map(c => `
+    <div class="client-card" onclick="showClientDetail(${c.id})">
+      <div class="client-header">
+        <div class="client-initial">${c.name.split(' ').map(w=>w[0]).join('').slice(0,2)}</div>
+        <div class="status-tag ${c.status === 'Active' ? 'review' : c.status === 'Onboarding' ? 'in-progress' : 'pending'}">${c.status}</div>
+      </div>
+      <div class="client-name">${c.name}</div>
+      <div class="client-type" style="margin-bottom:12px;">${c.type} — ${c.sector}</div>
+      <div class="client-stats">
+        <div class="client-stat"><div class="client-stat-label">Documents</div><div class="client-stat-value">${c.docs}</div></div>
+        <div class="client-stat"><div class="client-stat-label">Open Tasks</div><div class="client-stat-value">${c.tasks}</div></div>
+        <div class="client-stat"><div class="client-stat-label">Annual Fee</div><div class="client-stat-value">${c.value}</div></div>
+        <div class="client-stat"><div class="client-stat-label">Compliance</div><div class="client-stat-value" style="color:${c.compliance === 'Clear' ? 'var(--green)' : c.compliance === 'Alert' ? 'var(--red)' : 'var(--amber)'}">${c.compliance}</div></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderDocuments() {
+  const tbody = document.getElementById('doc-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = documents.map(d => `
+    <tr>
+      <td><div class="doc-name">${d.name}</div><div class="doc-type">${d.size}</div></td>
+      <td style="color:var(--text-2)">${d.client}</td>
+      <td><span class="tag">${d.type}</span></td>
+      <td><div class="status-tag ${d.status === 'Validated' ? 'review' : d.status === 'Flagged' ? 'blocked' : d.status === 'Processing' ? 'in-progress' : 'pending'}">${d.status}</div></td>
+      <td><span class="risk-tag ${d.risk}">${d.risk}</span></td>
+      <td style="font-family:var(--mono);font-size:11px;color:var(--text-3)">${d.date}</td>
+      <td style="display:flex;gap:4px;">
+        <button class="doc-action-btn" onclick="viewDoc(${d.id})">View</button>
+        <button class="doc-action-btn" onclick="runOCR(${d.id})">OCR</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function renderPipeline() {
+  const el = document.getElementById('pipeline-stages');
+  if (!el) return;
+  el.innerHTML = pipelineStages.map((stage, i) => `
+    <div class="pipeline-stage">
+      <div class="stage-header">
+        <div class="stage-title">${stage.title}</div>
+        <div class="stage-count">${stage.count} items</div>
+      </div>
+      <div class="stage-cards">
+        ${stage.cards.map(card => `
+          <div class="kanban-card">
+            <div class="kanban-card-client">${card.client}</div>
+            <div class="kanban-card-title">${card.title}</div>
+            <div class="kanban-card-meta">
+              <div class="status-tag ${card.tag}" style="font-size:9px;padding:1px 5px;">${card.tag.replace('-',' ')}</div>
+              <span>${card.date}</span>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+    ${i < pipelineStages.length - 1 ? '<div class="stage-arrow">&#8594;</div>' : ''}
+  `).join('');
+}
+
+function renderCompliance() {
+  const alertsEl = document.getElementById('compliance-alerts');
+  if (alertsEl) {
+    alertsEl.innerHTML = complianceAlerts.map(a => `
+      <div class="alert-item">
+        <div class="alert-icon ${a.severity}">${a.icon}</div>
+        <div class="alert-body">
+          <div class="alert-title">${a.title}</div>
+          <div class="alert-desc">${a.desc}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;">
+          <div class="alert-time">${a.time}</div>
+          <button class="doc-action-btn">Review</button>
+        </div>
+      </div>
+    `).join('');
+  }
+  const checkEl = document.getElementById('reg-checklist');
+  if (checkEl) {
+    checkEl.innerHTML = regChecklist.map(r => `
+      <div class="workflow-item" style="cursor:default;">
+        <div style="width:8px;height:8px;border-radius:50%;background:${r.status === 'complete' ? 'var(--green)' : r.status === 'warning' ? 'var(--amber)' : 'var(--text-4)'};flex-shrink:0;"></div>
+        <div class="workflow-info"><div class="workflow-name">${r.label}</div></div>
+        <div class="status-tag ${r.status === 'complete' ? 'review' : r.status === 'warning' ? 'pending' : 'blocked'}">${r.status}</div>
+      </div>
+    `).join('');
+  }
+}
+
+function renderAIActions(containerId) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  el.innerHTML = aiActionsData.map(a => `
+    <div class="ai-action-item">
+      <div class="ai-action-type ${a.type}"></div>
+      <div class="ai-action-detail">
+        <div class="ai-action-label">${a.label}</div>
+        <div class="ai-action-sub">${a.sub}</div>
+      </div>
+      <div style="text-align:right;flex-shrink:0;">
+        <div class="ai-action-status ${a.status}">${a.status}</div>
+        <div style="font-size:10px;font-family:var(--mono);color:var(--text-4);margin-top:2px;">${a.time}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderReports() {
+  const el = document.getElementById('report-list');
+  if (!el) return;
+  el.innerHTML = reports.map(r => `
+    <div class="report-row">
+      <div class="report-icon">${r.icon}</div>
+      <div class="report-info">
+        <div class="report-name">${r.name}</div>
+        <div class="report-meta">${r.meta} &nbsp;${r.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+      </div>
+      <div class="report-actions">
+        <button class="doc-action-btn">Preview</button>
+        <button class="doc-action-btn">Download</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderSparkline() {
+  const el = document.getElementById('sparkline');
+  if (!el) return;
+  const vals = [34, 52, 48, 61, 44, 70, 58];
+  const max = Math.max(...vals);
+  el.innerHTML = vals.map((v, i) => `<div class="spark-bar ${i === vals.length-1 ? 'highlight' : ''}" style="height:${(v/max)*100}%;"></div>`).join('');
+}
+
+// ─── ACTIVITY FEED ────────────────────────────────────────────────────────────
+
+let feedActive = true;
+let feedIndex = 0;
+const localActivityItems = [...activityItems];
+
+function renderFeed() {
+  const el = document.getElementById('activity-feed');
+  if (!el) return;
+  el.innerHTML = localActivityItems.map((item, i) => `
+    <div class="activity-item">
+      <div class="activity-line">
+        <div class="activity-dot ${item.type}"></div>
+        ${i < localActivityItems.length - 1 ? '<div class="activity-connector"></div>' : ''}
+      </div>
+      <div class="activity-content">
+        <div class="activity-action">${item.action}</div>
+        <div class="activity-time">${item.time}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleFeed() {
+  feedActive = !feedActive;
+  document.getElementById('feed-toggle').textContent = feedActive ? 'Pause' : 'Resume';
+}
+
+const newActivities = [
+  { type: 'ai', action: '<strong>AI Agent</strong> auto-categorised 3 new documents from Sterling Dynamics' },
+  { type: 'system', action: '<strong>Task completed</strong> — Payroll variance notes added by James Morton' },
+  { type: 'ai', action: '<strong>AI Agent</strong> generated draft engagement letter for Blue Fin Advisory' },
+  { type: 'alert', action: '<strong>Reminder sent</strong> — Apex Ventures director ID still outstanding (3rd reminder)' },
+  { type: 'system', action: '<strong>Workflow advanced</strong> — Meridian Corp tax return moved to final review' },
+];
+
+let newActIdx = 0;
+setInterval(() => {
+  if (!feedActive) return;
+  const item = { ...newActivities[newActIdx % newActivities.length], time: 'Just now' };
+  localActivityItems.unshift(item);
+  if (localActivityItems.length > 12) localActivityItems.pop();
+  renderFeed();
+  newActIdx++;
+}, 7000);
+
+// ─── CHAT ─────────────────────────────────────────────────────────────────────
+
+let chatHistory = [];
+let isTyping = false;
+
+function now() {
+  const d = new Date();
+  return d.getHours().toString().padStart(2,'0') + ':' + d.getMinutes().toString().padStart(2,'0');
+}
+
+function addMessage(role, text) {
+  const container = document.getElementById('chat-messages');
+  const isUser = role === 'user';
+  const div = document.createElement('div');
+  div.className = 'msg ' + (isUser ? 'user' : '');
+  div.innerHTML = `
+    <div class="msg-avatar ${isUser ? 'user-av' : 'ai-av'}">${isUser ? 'SC' : 'AI'}</div>
+    <div class="msg-body">
+      <div class="msg-sender">${isUser ? 'Sarah Chen' : 'Ledger AI Agent'}</div>
+      <div class="msg-bubble ${isUser ? 'user' : 'ai'}" style="white-space:pre-wrap">${text}</div>
+      <div class="msg-time">${now()}</div>
+    </div>
+  `;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function showTyping() {
+  const container = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'msg';
+  div.id = 'typing-bubble';
+  div.innerHTML = `
+    <div class="msg-avatar ai-av">AI</div>
+    <div class="msg-body">
+      <div class="msg-bubble ai"><div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div></div>
+    </div>
+  `;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function removeTyping() {
+  const el = document.getElementById('typing-bubble');
+  if (el) el.remove();
+}
+
+function sendChatMessage() {
+  if (isTyping) return;
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  input.style.height = 'auto';
+  addMessage('user', text);
+  addLiveAction(text);
+  isTyping = true;
+  showTyping();
+  const delay = 1200 + Math.random() * 1000;
+  setTimeout(() => {
+    removeTyping();
+    const response = getAIResponse(text);
+    addMessage('ai', response);
+    isTyping = false;
+  }, delay);
+}
+
+function sendQuickPrompt(text) {
+  document.getElementById('chat-input').value = text;
+  sendChatMessage();
+}
+
+function handleChatKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendChatMessage();
+  }
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+function clearChat() {
+  const container = document.getElementById('chat-messages');
+  container.innerHTML = `<div class="msg"><div class="msg-avatar ai-av">AI</div><div class="msg-body"><div class="msg-sender">Ledger AI Agent</div><div class="msg-bubble ai">Chat cleared. How can I help you?</div><div class="msg-time">${now()}</div></div></div>`;
+}
+
+function addLiveAction(input) {
+  const el = document.getElementById('live-ai-actions');
+  if (!el) return;
+  const types = ['sending','creating','updating','flagging'];
+  const t = types[Math.floor(Math.random() * types.length)];
+  const item = document.createElement('div');
+  item.className = 'ai-action-item';
+  item.innerHTML = `
+    <div class="ai-action-type ${t}"></div>
+    <div class="ai-action-detail">
+      <div class="ai-action-label">Processing: ${input.slice(0,35)}${input.length > 35 ? '...' : ''}</div>
+      <div class="ai-action-sub">Agent is analysing request</div>
+    </div>
+    <div class="ai-action-status running">running</div>
+  `;
+  el.prepend(item);
+  setTimeout(() => {
+    item.querySelector('.ai-action-status').className = 'ai-action-status done';
+    item.querySelector('.ai-action-status').textContent = 'done';
+    item.querySelector('.ai-action-detail div:last-child').textContent = 'Response generated';
+  }, 2000 + Math.random() * 1000);
+}
+
+// ─── DOCUMENT PROCESSING ─────────────────────────────────────────────────────
+
+function handleFileUpload(input) {
+  const files = Array.from(input.files);
+  if (!files.length) return;
+  const panel = document.getElementById('processing-panel');
+  const steps = document.getElementById('processing-steps');
+  panel.style.display = 'block';
+  const filename = files[0].name;
+  const processingSteps = [
+    { label: `Reading file: ${filename}`, delay: 0 },
+    { label: 'OCR text extraction in progress', delay: 800 },
+    { label: 'Identifying document type', delay: 1600 },
+    { label: 'Extracting key fields (names, dates, amounts)', delay: 2600 },
+    { label: 'Running validation checks', delay: 3600 },
+    { label: 'Checking for missing fields', delay: 4400 },
+    { label: 'Risk assessment — scanning for anomalies', delay: 5200 },
+    { label: 'Classification and tagging complete', delay: 6200 },
+  ];
+  steps.innerHTML = processingSteps.map((s, i) => `<div class="processing-step pending" id="ps-${i}">
+    <span class="step-icon">&#9675;</span> ${s.label}
+  </div>`).join('');
+  processingSteps.forEach((s, i) => {
+    setTimeout(() => {
+      const el = document.getElementById('ps-' + i);
+      el.className = 'processing-step running';
+      el.querySelector('.step-icon').innerHTML = '<span class="spinner"></span>';
+    }, s.delay);
+    setTimeout(() => {
+      const el = document.getElementById('ps-' + i);
+      el.className = 'processing-step done';
+      el.querySelector('.step-icon').textContent = '✓';
+    }, s.delay + 700);
+  });
+  setTimeout(() => {
+    const riskLevels = ['low','medium','high'];
+    const risk = riskLevels[Math.floor(Math.random() * riskLevels.length)];
+    const newDoc = {
+      id: documents.length + 1,
+      name: filename.replace(/\.[^.]+$/, ''),
+      client: clients[Math.floor(Math.random() * clients.length)].name,
+      type: 'Uploaded',
+      status: risk === 'high' ? 'Flagged' : 'Validated',
+      risk: risk,
+      date: new Date().toISOString().split('T')[0],
+      size: (files[0].size / 1024).toFixed(0) + 'KB',
+    };
+    documents.unshift(newDoc);
+    renderDocuments();
+    steps.innerHTML += `<div class="doc-ocr-result">
+      <strong style="color:var(--white)">OCR Result:</strong><br>
+      Document type: ${['Financial Statement', 'Tax Return', 'Identity Document', 'Legal Agreement', 'Bank Statement'][Math.floor(Math.random()*5)]}<br>
+      Risk classification: <span style="color:${risk==='high'?'var(--red)':risk==='medium'?'var(--amber)':'var(--green)'}">${risk.toUpperCase()}</span><br>
+      Extracted fields: ${Math.floor(Math.random()*12)+4} key data points<br>
+      Missing fields: ${risk === 'high' ? '3 — Director signature, Date, Reference number' : risk === 'medium' ? '1 — Authorisation stamp' : 'None'}<br>
+      Confidence: ${Math.floor(Math.random()*10)+90}%
+    </div>`;
+    input.value = '';
+  }, 7000);
+}
+
+const dropZone = document.getElementById('drop-zone');
+if (dropZone) {
+  dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.classList.remove('dragover');
+    const dt = e.dataTransfer;
+    if (dt.files.length) handleFileUpload({ files: dt.files, value: '' });
+  });
+}
+
+// ─── MODALS ───────────────────────────────────────────────────────────────────
+
+const modals = {
+  'new-client': `
+    <div class="modal-header"><div class="modal-title">Add New Client</div><button class="modal-close" onclick="closeModal()">&#215;</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Client Name</label><input class="form-input" placeholder="e.g. Acme Consulting Ltd"></div>
+      <div class="form-group"><label class="form-label">Entity Type</label><select class="form-select"><option>Ltd Company</option><option>LLP</option><option>Partnership</option><option>Sole Trader</option><option>Trust</option></select></div>
+      <div class="form-group"><label class="form-label">Primary Contact</label><input class="form-input" placeholder="Full name"></div>
+      <div class="form-group"><label class="form-label">Email</label><input class="form-input" type="email" placeholder="contact@company.co.uk"></div>
+      <div class="form-group"><label class="form-label">Sector</label><input class="form-input" placeholder="e.g. Technology, Retail, Finance"></div>
+      <div class="form-group"><label class="form-label">Annual Fee</label><input class="form-input" placeholder="£"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="addClient()">Create Client + Onboarding Workflow</button></div>
+  `,
+  'new-workflow': `
+    <div class="modal-header"><div class="modal-title">New Workflow</div><button class="modal-close" onclick="closeModal()">&#215;</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Workflow Type</label><select class="form-select"><option>Tax Return Processing</option><option>Client Onboarding</option><option>Payroll Review</option><option>Company Registration</option><option>VAT Submission</option><option>Compliance Audit</option><option>Annual Accounts</option></select></div>
+      <div class="form-group"><label class="form-label">Client</label><select class="form-select">${clients.map(c=>`<option>${c.name}</option>`).join('')}</select></div>
+      <div class="form-group"><label class="form-label">Priority</label><select class="form-select"><option>Standard</option><option>High</option><option>Urgent</option></select></div>
+      <div class="form-group"><label class="form-label">Due Date</label><input class="form-input" type="date"></div>
+      <div class="form-group"><label class="form-label">Assign to</label><select class="form-select"><option>AI Agent (auto)</option><option>Sarah Chen</option><option>James Morton</option><option>Priya Sharma</option></select></div>
+      <div class="form-group"><label class="form-label">Notes</label><textarea class="form-input" rows="3" placeholder="Optional instructions for the AI agent..."></textarea></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="createWorkflow()">Create Workflow</button></div>
+  `,
+};
+
+function openModal(type) {
+  const overlay = document.getElementById('modal-overlay');
+  const content = document.getElementById('modal-content');
+  content.innerHTML = modals[type] || '<div class="modal-body"><p>Modal content</p></div>';
+  overlay.classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+
+function closeModalOnOverlay(e) {
+  if (e.target === document.getElementById('modal-overlay')) closeModal();
+}
+
+function addClient() {
+  closeModal();
+  // Simulate adding
+  const names = ['Horizon Group', 'Kestrel Advisory', 'Pinnacle Accounts'];
+  const c = { id: clients.length + 1, name: names[Math.floor(Math.random()*names.length)], type: 'Ltd Company', docs: 0, tasks: 3, status: 'Onboarding', compliance: 'Pending', value: '£0', sector: 'New' };
+  clients.push(c);
+  renderClients();
+  document.getElementById('m-clients').textContent = clients.length;
+}
+
+function createWorkflow() {
+  closeModal();
+}
+
+function showNotifications() {
+  alert('3 unread notifications:\n\n1. Vantage Property — AML flag requires review\n2. Apex Ventures — Director ID reminder sent (no response)\n3. Northgate payroll variance escalated to Sarah Chen');
+}
+
+function viewDoc(id) {
+  const doc = documents.find(d => d.id === id);
+  if (doc) alert(`Document: ${doc.name}\nClient: ${doc.client}\nStatus: ${doc.status}\nRisk: ${doc.risk.toUpperCase()}\nDate: ${doc.date}`);
+}
+
+function runOCR(id) {
+  const doc = documents.find(d => d.id === id);
+  if (doc) {
+    doc.status = 'Processing';
+    renderDocuments();
+    setTimeout(() => {
+      doc.status = 'Validated';
+      renderDocuments();
+    }, 3000);
+  }
+}
+
+function openWorkflowDetail(type) {
+  navigate('workflows', document.querySelector('[onclick*=workflows]'));
+}
+
+function showClientDetail(id) {
+  const c = clients.find(x => x.id === id);
+  if (c) alert(`${c.name}\nType: ${c.type} | Sector: ${c.sector}\nDocuments: ${c.docs} | Open Tasks: ${c.tasks}\nCompliance: ${c.compliance} | Annual Fee: ${c.value}\nStatus: ${c.status}`);
+}
+
+// ─── LIVE AI ACTIONS FEED ─────────────────────────────────────────────────────
+
+const liveActionMessages = [
+  { type: 'sending', label: 'Sending reminder to Apex Ventures', sub: 'Director ID still outstanding' },
+  { type: 'creating', label: 'Creating task for senior review', sub: 'Northgate payroll variance' },
+  { type: 'updating', label: 'Updating client records', sub: 'Meridian Corp workflow stage advanced' },
+  { type: 'flagging', label: 'Flagging document for review', sub: 'Risk threshold exceeded' },
+  { type: 'creating', label: 'Generating compliance summary', sub: 'Q1 2025 — 24 clients' },
+  { type: 'sending', label: 'Sending engagement letter draft', sub: 'Blue Fin Advisory — new matter' },
+];
+let liveIdx = 0;
+
+function pushLiveAction() {
+  const el = document.getElementById('live-ai-actions');
+  if (!el) return;
+  const a = liveActionMessages[liveIdx % liveActionMessages.length];
+  liveIdx++;
+  const item = document.createElement('div');
+  item.className = 'ai-action-item';
+  item.style.animation = 'none';
+  item.innerHTML = `
+    <div class="ai-action-type ${a.type}"></div>
+    <div class="ai-action-detail">
+      <div class="ai-action-label">${a.label}</div>
+      <div class="ai-action-sub">${a.sub}</div>
+    </div>
+    <div class="ai-action-status running">running</div>
+  `;
+  el.prepend(item);
+  setTimeout(() => { item.querySelector('.ai-action-status').className = 'ai-action-status done'; item.querySelector('.ai-action-status').textContent = 'done'; }, 2500);
+  if (el.children.length > 8) el.removeChild(el.lastChild);
+}
+
+setInterval(pushLiveAction, 5000);
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+
+renderClients();
+renderDocuments();
+renderPipeline();
+renderCompliance();
+renderAIActions('ai-actions-today');
+renderAIActions('live-ai-actions');
+renderReports();
+renderFeed();
+renderSparkline();
+
+// Live metrics flicker
+setInterval(() => {
+  const tasksEl = document.getElementById('m-tasks');
+  if (tasksEl) {
+    const v = parseInt(tasksEl.textContent);
+    tasksEl.textContent = v + (Math.random() > 0.5 ? 1 : -1) * (Math.random() > 0.7 ? 1 : 0);
+  }
+}, 8000);
+
+</script>
+</body>
+</html>
